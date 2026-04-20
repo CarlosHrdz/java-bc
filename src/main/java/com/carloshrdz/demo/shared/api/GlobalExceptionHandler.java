@@ -2,6 +2,8 @@ package com.carloshrdz.demo.shared.api;
 
 import com.carloshrdz.demo.client.application.ClientNotFoundException;
 import com.carloshrdz.demo.client.application.DuplicateClientEmailException;
+import com.carloshrdz.demo.product.application.ExternalProductProviderException;
+import com.carloshrdz.demo.product.application.ProductNotFoundException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +19,26 @@ import java.util.List;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleProductNotFound(ProductNotFoundException ex) {
+        ApiErrorResponse body = buildError(
+                HttpStatus.NOT_FOUND,
+                ex.getMessage(),
+                List.of("Requested product does not exist")
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    @ExceptionHandler(ExternalProductProviderException.class)
+    public ResponseEntity<ApiErrorResponse> handleExternalProductProvider(ExternalProductProviderException ex) {
+        ApiErrorResponse body = buildError(
+                HttpStatus.BAD_GATEWAY,
+                "External product provider is unavailable",
+                List.of(ex.getMessage())
+        );
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(body);
+    }
 
     @ExceptionHandler(ClientNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleClientNotFound(ClientNotFoundException ex) {
