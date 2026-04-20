@@ -1,5 +1,7 @@
 package com.carloshrdz.demo.shared.api;
 
+import com.carloshrdz.demo.client.application.ClientNotFoundException;
+import com.carloshrdz.demo.client.application.DuplicateClientEmailException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -7,6 +9,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.Collections;
@@ -14,6 +17,26 @@ import java.util.List;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ClientNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleClientNotFound(ClientNotFoundException ex) {
+        ApiErrorResponse body = buildError(
+                HttpStatus.NOT_FOUND,
+                ex.getMessage(),
+                List.of("Requested client does not exist")
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    @ExceptionHandler(DuplicateClientEmailException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateClientEmail(DuplicateClientEmailException ex) {
+        ApiErrorResponse body = buildError(
+                HttpStatus.CONFLICT,
+                ex.getMessage(),
+                List.of("A client with that email is already registered")
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidationErrors(MethodArgumentNotValidException ex) {
@@ -44,6 +67,16 @@ public class GlobalExceptionHandler {
                 details
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleNoResourceFound(NoResourceFoundException ex) {
+        ApiErrorResponse body = buildError(
+                HttpStatus.NOT_FOUND,
+                "Endpoint not found",
+                List.of("No handler for " + ex.getHttpMethod() + " " + ex.getResourcePath())
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 
     @ExceptionHandler(Exception.class)
