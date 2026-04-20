@@ -2,6 +2,8 @@ package com.carloshrdz.demo.shared.api;
 
 import com.carloshrdz.demo.client.application.ClientNotFoundException;
 import com.carloshrdz.demo.client.application.DuplicateClientEmailException;
+import com.carloshrdz.demo.order.application.InvalidOrderException;
+import com.carloshrdz.demo.order.application.OrderNotFoundException;
 import com.carloshrdz.demo.product.application.ExternalProductProviderException;
 import com.carloshrdz.demo.product.application.ProductNotFoundException;
 import jakarta.validation.ConstraintViolationException;
@@ -19,6 +21,26 @@ import java.util.List;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleOrderNotFound(OrderNotFoundException ex) {
+        ApiErrorResponse body = buildError(
+                HttpStatus.NOT_FOUND,
+                ex.getMessage(),
+                List.of("Requested order does not exist")
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    @ExceptionHandler(InvalidOrderException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidOrder(InvalidOrderException ex) {
+        ApiErrorResponse body = buildError(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage(),
+                List.of("Order request is invalid")
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
 
     @ExceptionHandler(ProductNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleProductNotFound(ProductNotFoundException ex) {
