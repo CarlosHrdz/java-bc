@@ -66,4 +66,8 @@ public class OrderEntity {
     public void updateTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
     }
+
+    public void updateStatus(OrderStatus status) {
+        this.status = status;
+    }
 }

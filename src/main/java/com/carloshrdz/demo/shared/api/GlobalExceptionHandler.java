@@ -4,6 +4,7 @@ import com.carloshrdz.demo.client.application.ClientNotFoundException;
 import com.carloshrdz.demo.client.application.DuplicateClientEmailException;
 import com.carloshrdz.demo.order.application.InvalidOrderException;
 import com.carloshrdz.demo.order.application.OrderNotFoundException;
+import com.carloshrdz.demo.payment.application.InvalidPaymentException;
 import com.carloshrdz.demo.product.application.ExternalProductProviderException;
 import com.carloshrdz.demo.product.application.ProductNotFoundException;
 import jakarta.validation.ConstraintViolationException;
@@ -21,6 +22,16 @@ import java.util.List;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(InvalidPaymentException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidPayment(InvalidPaymentException ex) {
+        ApiErrorResponse body = buildError(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage(),
+                List.of("Payment request is invalid")
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
 
     @ExceptionHandler(OrderNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleOrderNotFound(OrderNotFoundException ex) {
